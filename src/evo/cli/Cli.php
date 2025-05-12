@@ -1,6 +1,7 @@
 <?php
 namespace evo\cli;
 
+use Closure;
 use evo\pattern\singleton\SingletonInterface;
 use evo\pattern\singleton\SingletonTrait;
 use evo\exception as E;
@@ -30,7 +31,7 @@ final class Cli implements SingletonInterface
     const string VERSION = '2.2.0';
 
     /**
-     * Option Key for options that should have a value but that may not eg. -x=something
+     * Option Key for options that should have a value but that may not e.g. -x=something
      * this MUST be true in order to retrieve the value 'something' from the request
      *     when set as (-x) request value is boolean false
      *     when set as (-x=) request value is an empty string
@@ -101,14 +102,14 @@ final class Cli implements SingletonInterface
      * bitwise flag for what request type to accept
      * @var integer
      */
-    const REQUEST_PATCH = 32;
+    const int REQUEST_PATCH = 32;
 
     /**
      * Request types
      *
      * @var int
      */
-    const R_ALL =
+    const int R_ALL =
         self::REQUEST_CLI |
         self::REQUEST_POST |
         self::REQUEST_GET |
@@ -171,7 +172,7 @@ which must return true to accept a given value for argument,
 eg. [class::OPT_VALIDATE => fn($opt,$request)return $$opt;]',
             'accept' => function ($value) {
                 //validation for this option
-                if (is_a($value, \Closure::class) || is_bool($value)) {
+                if (is_a($value, Closure::class) || is_bool($value)) {
                     return true;
                 }
                 return false;
@@ -218,7 +219,7 @@ when false only the last value is used for the attribute',
      * @throws E\OutOfBoundsException - unknown option
      * @throws E\ValueError - invalid option value
      */
-    protected function ckOption($key, $value): void
+    protected function ckOption(string $key, mixed $value): void
     {
         if (!isset($this->options[$key])) {
             throw new E\OutOfBoundsException("Unknown option $key");
@@ -260,7 +261,7 @@ when false only the last value is used for the attribute',
     /**
      * Set which types of requests are allowed
      *
-     * @param int $requestType - One of the Reqest_* constants, or R_ALL for all types
+     * @param int $requestType - One of the REQUEST_* constants, or R_ALL for all types
      * @return self
      */
     public function setAllowedRequestTypes(int $requestType): self
@@ -300,7 +301,7 @@ when false only the last value is used for the attribute',
     /**
      *
      * @param string $shortName - the short name of the argument (len 1)
-     * @param string|null $longName - long name of the argument (len > 1) this is linked to the short name and vis-virsa
+     * @param string|null $longName - long name of the argument (len > 1) this is linked to the short name and vis-versa
      * @param string $doc - help documentation
      * @param array $options = [self::OPT_* => "setting"]
      * @return self
@@ -317,10 +318,10 @@ when false only the last value is used for the attribute',
     public function setArgument(string $shortName, ?string $longName = null, string $doc = '', array $options = []): self
     {
         if (!preg_match('/^[a-z0-9]$/i', $shortName))
-            throw new E\ValueError("Invalid shortName '{$shortName}', can only be 1 length and only 'a-z','A-Z' and '0-9' are accepted.");
+            throw new E\ValueError("Invalid shortName '$shortName', can only be 1 length and only 'a-z','A-Z' and '0-9' are accepted.");
 
         if ($longName && !preg_match('/^[a-z0-9]{2,}/i', $longName))
-            throw new E\ValueError("Invalid longName '{$longName}', must be 2 or more length and only 'a-z','A-Z' and '0-9' are accepted.");
+            throw new E\ValueError("Invalid longName '$longName', must be 2 or more length and only 'a-z','A-Z' and '0-9' are accepted.");
 
         $this->arguments[$shortName] = [
             'shortName' => $shortName,
@@ -403,7 +404,7 @@ when false only the last value is used for the attribute',
      * Added in 2.0.0
      * Get the request value for an argument or a default value
      * @param null|string $which - leave null to the entire request
-     * @param null|mixed $default - can be a closure (added in 2.0))
+     * @param null|mixed $default - can be a closure (added in 2.0)
      * @return mixed
      * @throws E\OutOfBoundsException
      */
@@ -490,9 +491,9 @@ when false only the last value is used for the attribute',
             $maxLen = max(array_column($arguments, 'longNameLength')) + 8; // + ', --' + name +'    '
 
             foreach ($arguments as $settings) {
-                $longName = empty($settings['longName']) ? str_repeat(" ", $maxLen) : str_pad(', --' . $settings['longName'], $maxLen, " ");
+                $longName = empty($settings['longName']) ? str_repeat(" ", $maxLen) : str_pad(', --' . $settings['longName'], $maxLen);
 
-                $doc .= "    -{$settings['shortName']}{$longName} {$settings['doc']}\n";
+                $doc .= "    -{$settings['shortName']}$longName {$settings['doc']}\n";
             }
         }
         return $doc;
@@ -523,7 +524,7 @@ when false only the last value is used for the attribute',
     }
 
     /**
-     * normalize the request arguments, and filter for accepeted and required arguments
+     * normalize the request arguments, and filter for accepted and required arguments
      *
      * @param array $request
      * @return array
@@ -555,12 +556,11 @@ when false only the last value is used for the attribute',
 
             if (false !== ($validator = $options[self::OPT_MUST_VALIDATE] ?? false)) {
                 if (is_callable($validator) && !$validator($shortName, $value)) {
-                    throw new E\ValueError("An invalid value was given for  argument '{$longName}'. " . $settings['doc']);
+                    throw new E\ValueError("An invalid value was given for  argument '$longName'. " . $settings['doc']);
                 } else if (is_bool($validator) && !$validator) {
-                    throw new E\ValueError("An invalid value was given for  argument '{$longName}'. " . $settings['doc']);
+                    throw new E\ValueError("An invalid value was given for  argument '$longName'. " . $settings['doc']);
                 }
             }
-//@todo: use long names
             $validArgs[$longName] = $value;
         }
 
@@ -580,7 +580,7 @@ when false only the last value is used for the attribute',
                 $shortOpts = [];
                 $longOpts = [];
 
-                foreach ($this->arguments as $arg => $settings) {
+                foreach ($this->arguments as $settings) {
                     $t = isset($settings['options'][self::OPT_MUST_VALIDATE]) || isset($settings['options'][self::OPT_VALUE_EXPECTED]) ? '::' : '';
                     $shortOpts[] = $settings['shortName'] . $t;
                     $longOpts[] = $settings['longName'] . $t;
@@ -621,7 +621,7 @@ when false only the last value is used for the attribute',
 
             // Implicitly flush the buffer(s)
             ini_set('implicit_flush', true);
-            ob_implicit_flush(true);
+            ob_implicit_flush();
 
             //prevent apache from buffering it for deflate/gzip
             if (!headers_sent()) {

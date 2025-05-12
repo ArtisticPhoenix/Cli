@@ -1,6 +1,6 @@
 Command line interface options parser
 
-The purpose of this library is to make a more user friendly way of setting command line arguments for programs.
+The purpose of this library is to make a more user-friendly way of setting command line arguments for programs.
 
 
 It's fairly strait forward so I'll jump right in with an example (will call it 'program'):
@@ -12,7 +12,7 @@ It's fairly strait forward so I'll jump right in with an example (will call it '
     > php {pathto}example.php -o
 ```
 
-This is the form of a typical command line call, here we are assuming only that PHP is executable on calling `php`.  For windows users you may have to add the `php.exe` to the system environmental variables to call PHP this way.  It's not hard to do and there are plenty of tutorials on how to do this for your version of windows.  Otherwise you can always call PHP using the full path to the executable on your setup.
+This is the form of a typical command line call, here we are assuming only that PHP is executable on calling `php`.  For Windows users you may have to add the `php.exe` to the system environmental variables to call PHP this way.  It's not hard to do and there are plenty of tutorials on how to do this for your version of windows.  Otherwise, you can always call PHP using the full path to the executable on your setup.
 
 
 ### Class refrence ###
@@ -188,7 +188,7 @@ The fourth argument is an array of options, currently only 2 options are support
 	]);
 ```
 
-This is equivalent to the previous code block where each argument was provided individually.  It is up to the developer to decide how this is saved.  There are some limitation due to using a closure as the 'accept' option. However this could be saved in a PHP file as an array:
+This is equivalent to the previous code block where each argument was provided individually.  It is up to the developer to decide how this is saved.  There are some limitation due to using a closure as the 'accept' option. This could be saved in a PHP file as an array:
 
 ```php
 <?php
@@ -245,7 +245,7 @@ The first other method is `$Cli->setAllowedRequestTypes($requestType)`. This set
 The `Cli::R_ALL` is included for allow all, this value is subject to change if additonal request types are added.  Such as those for a full REST framework.
 
 **setCurrentRequestTypes**
-This method is provided to override the autodetection.  This may be nessacary in the future when implimenting things like `PUT` and `DELETE` as no all servers support these HTTP Verbs.  This accepts a single `Cli::REQUEST_*` constant.  Currently it's of limited use.
+This method is provided to override the autodetection.  This may be nessacary in the future when implimenting things like `PUT` and `DELETE` as no all servers support these HTTP Verbs.  This accepts a single `Cli::REQUEST_*` constant.  Currently, it's of limited use.
 
 **setRequest**
 This method allows you to inject a request array such as would come from the Command line, `$_GET` or `$_POST` Supper Globals.  This is mostly for testing purposes.  Where you can use a canned request array to run in something like a UnitTest.
@@ -263,10 +263,10 @@ This method returns the help documents for the currently supported options. It's
 ```
 
 **getHelpDoc**
-This method returns the help document as a string, this is compiled from the `$doc` args of each argument that was set.  This is mainly geared towards the command line and it is up to the developer to decide how to handle this for normal HTTP requests.
+This method returns the help document as a string, this is compiled from the `$doc` args of each argument that was set.  This is mainly geared towards the command line. It is up to the developer to decide how to handle this for normal HTTP requests.
 
 **printHelpDoc**
-This is simular to the above method except that it directly outputs the help document.  You can supply an optional argument to call exit (which is typical when displaying help).  The default is `true` set to false to continue script exection.  For flexabillity it is up to the developer to decide what argument is used for help, but typically it is simply `h` and `help`.  An example implimentation:
+This is simular to the above method except that it directly outputs the help document.  You can supply an optional argument to call exit (which is typical when displaying help).  The default is `true` set to `false` to continue script execution.  For flexibility, it is up to the developer to decide what argument is used for help, but typically it is simply `h` and `help`.  An example implementation:
 
 ```php
     $Cli = Cli::getInstance();
@@ -283,7 +283,7 @@ You can get it from composer, by requiring it.
         "evo/cli" : "~1.0"
 	}
     
-It has 2 dependancies (which are included in the `composer.json` file.
+It has 2 dependencies (which are included in the `composer.json` file.
 
     "require" : {
         "evo/cli" : "~1.0"
