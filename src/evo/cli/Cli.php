@@ -306,17 +306,22 @@ when false only the last value is used for the attribute',
      * @param array $options = [self::OPT_* => "setting"]
      * @return self
      * @throws E\ValueError - invalid short or long name
+     * @throws E\LogicException - the request has already been loaded, so this argument would be ignored
      *
      * @example
-     * [
-     * $Cli::OPT_VALUE_EXPECTED        => true,
-     * $Cli::OPT_MULTIPLE_EXPECTED     => true,
-     * $Cli::OPT_MUST_VALIDATE         => fn($k,$v)=>strlen($v),
-     * ]
+     * <pre>[
+     *      $Cli::OPT_VALUE_EXPECTED        => true,
+     *      $Cli::OPT_MULTIPLE_EXPECTED     => true,
+     *      $Cli::OPT_MUST_VALIDATE         => fn($k,$v)=>strlen($v),
+     * ]</pre>
      *
      */
     public function setArgument(string $shortName, ?string $longName = null, string $doc = '', array $options = []): self
     {
+        //getopt() only sees the arguments defined before the request is loaded, so a later one would be silently ignored
+        if (null !== $this->request)
+            throw new E\LogicException("Cannot set argument '$shortName' after the request has been loaded; define all arguments first.");
+
         if (!preg_match('/^[a-z0-9]$/i', $shortName))
             throw new E\ValueError("Invalid shortName '$shortName', can only be 1 length and only 'a-z','A-Z' and '0-9' are accepted.");
 
@@ -413,7 +418,7 @@ when false only the last value is used for the attribute',
         //make sure the request is set
         if (null === $this->request) $this->setRequest($this->fetchRequest());
 
-        if (empty($which)) return $this->request; //return all
+        if (null === $which) return $this->request; //return all
 
         if (false === ($w = $this->toLongName($which))) throw new E\OutOfBoundsException('Unknown argument ' . $which);
 
@@ -461,7 +466,9 @@ when false only the last value is used for the attribute',
 
         if (null === $which) return empty($this->request);
 
-        return empty($this->request[$which]);
+        if (false === ($w = $this->toLongName($which))) return true;
+
+        return empty($this->request[$w]);
     }
 
     /**
@@ -476,7 +483,7 @@ when false only the last value is used for the attribute',
     {
         $doc = "";
 
-        if ($which) {
+        if (null !== $which) {
             $argument = $this->getArgument($which);
             return $argument['doc'] ?? '';
         } else {
