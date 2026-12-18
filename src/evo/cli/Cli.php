@@ -211,7 +211,7 @@ when false only the last value is used for the attribute',
     }
 
     /**
-     * check an arguments option against a value
+     * check an arguments option against a value, invoke the "must_validate" callback
      *
      * @param string $key
      * @param mixed $value
@@ -307,6 +307,7 @@ when false only the last value is used for the attribute',
      * @return self
      * @throws E\ValueError - invalid short or long name
      * @throws E\LogicException - the request has already been loaded, so this argument would be ignored
+     * @throws E\InvalidArgumentException - the request has already been loaded, so this argument would be ignored
      *
      * @example
      * <pre>[
@@ -327,6 +328,14 @@ when false only the last value is used for the attribute',
 
         if ($longName && !preg_match('/^[a-z0-9]{2,}/i', $longName))
             throw new E\ValueError("Invalid longName '$longName', must be 2 or more length and only 'a-z','A-Z' and '0-9' are accepted.");
+
+        $names = array_column($this->arguments, 'longName', 'shortName');
+
+        if(isset($names[$shortName]))
+            throw new E\OutOfBoundsException('Duplicate argument short name ['.$shortName.']');
+
+        if(in_array($longName, $names))
+            throw new E\OutOfBoundsException('Duplicate argument long name ['.$shortName.']');
 
         $this->arguments[$shortName] = [
             'shortName' => $shortName,
