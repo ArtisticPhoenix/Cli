@@ -17,7 +17,7 @@ use evo\exception as E;
  * @author HughDurham {ArtisticPhoenix}
  * @package Evo
  * @subpackage CLI
- * @version 2.2.0
+ * @version 3.0.0
  *
  */
 final class Cli implements SingletonInterface
@@ -26,9 +26,9 @@ final class Cli implements SingletonInterface
 
     /**
      * the current version
-     * added v2.0.0
+     * added v3.0.0
      */
-    const string VERSION = '2.2.0';
+    const string VERSION = '3.0.0';
 
     /**
      * Option Key for options that should have a value but that may not e.g. -x=something
@@ -411,7 +411,7 @@ when false only the last value is used for the attribute',
     public function getRequest(?string $which = null, mixed $default = null): mixed
     {
         //make sure the request is set
-        if (!$this->request) $this->setRequest($this->fetchRequest());
+        if (null === $this->request) $this->setRequest($this->fetchRequest());
 
         if (empty($which)) return $this->request; //return all
 
@@ -436,20 +436,12 @@ when false only the last value is used for the attribute',
     }
 
     /**
-     * @param string|null $which - which argument / null for the request in general
+     * @param string $which - which argument / null for the request in general
      * @return bool
      */
-    public function issetRequest(?string $which = null): bool
+    public function issetRequest(string $which): bool
     {
-        if (null === $which) {
-            if (!$this->request) {
-                return false;
-            } else {
-                return true;
-            }
-        }
-
-        if (!$this->request) $this->setRequest($this->fetchRequest());
+        if (null === $this->request) $this->setRequest($this->fetchRequest());
 
         if (false === ($w = $this->toLongName($which))) return false;
 
@@ -465,6 +457,8 @@ when false only the last value is used for the attribute',
      */
     public function isEmptyRequest(?string $which = null): bool
     {
+        if (null === $this->request) $this->setRequest($this->fetchRequest());
+
         if (null === $which) return empty($this->request);
 
         return empty($this->request[$which]);
@@ -491,7 +485,7 @@ when false only the last value is used for the attribute',
             $maxLen = max(array_column($arguments, 'longNameLength')) + 8; // + ', --' + name +'    '
 
             foreach ($arguments as $settings) {
-                $longName = empty($settings['longName']) ? str_repeat(" ", $maxLen) : str_pad(', --' . $settings['longName'], $maxLen);
+                $longName = str_pad(', --' . $settings['longName'], $maxLen);
 
                 $doc .= "    -{$settings['shortName']}$longName {$settings['doc']}\n";
             }
